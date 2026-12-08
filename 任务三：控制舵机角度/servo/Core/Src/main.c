@@ -8,6 +8,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -25,14 +28,12 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
 
-char rx_buf[32];
-uint8_t buf_idx = 0;
 
-uint16_t angle_to_ccr(int angle)
+char rx_buf[32];         //这个是用来存接收字符串（角度）的
+uint8_t buf_idx = 0;     //这个是下标，用来计数的
+
+uint16_t angle_to_ccr(int angle)  //自己做了一个函数，将角度转化为比较值
 {
     if(angle < 0)
         angle = 0;
@@ -40,6 +41,7 @@ uint16_t angle_to_ccr(int angle)
         angle = 180;
     return 500 + (uint16_t)((2000.0f / 180.0f) * angle);
 }
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -80,35 +82,35 @@ int main(void)
   MX_TIM2_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);  //启动PWM
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while(1){
-  uint8_t ch;
+  uint8_t ch;    //暂时接收发来的字符串，用来检测最后一位的\n的
 if(HAL_UART_Receive(&huart1, &ch, 1, 0) == HAL_OK)
 {
-    if(ch == '\n')
+    if(ch == '\n')  //情况一：ch检测到\n的情况
     {
-        rx_buf[buf_idx] = '\0';
-        int tar_angle = atoi(rx_buf);
+        rx_buf[buf_idx] = '\0';   //将最后一位的\n变成\0
+        int tar_angle = atoi(rx_buf);  //将rx_buf从字符串转化为int，然后赋给tar_angle
 
-        uint16_t ccr_val = angle_to_ccr(tar_angle);
-        __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, ccr_val);
+        uint16_t ccr_val = angle_to_ccr(tar_angle);    //将角度转化为比较值，然后赋给ccr_val
+        __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, ccr_val);  //对寄存器设置比较值
 
-        char send_msg[64];
-        sprintf(send_msg,"Recv angle:%d\r\n",tar_angle);
-        HAL_UART_Transmit(&huart1, (uint8_t*)send_msg, strlen(send_msg), 20);
+        char send_msg[64];   //用来发送信息的字符串数组
+        sprintf(send_msg,"Recv angle:%d\r\n",tar_angle);   //将发送的信息导入这个数组
+        HAL_UART_Transmit(&huart1, (uint8_t*)send_msg, strlen(send_msg), 20);//发送信息
 
         buf_idx = 0;
         memset(rx_buf, 0, sizeof(rx_buf));
     }
-    else
+    else   //情况二：ch没有检测到\n
     {
         if(buf_idx < sizeof(rx_buf) - 1)
         {
-            rx_buf[buf_idx++] = ch;
+            rx_buf[buf_idx++] = ch;  //下标数字增加，ch将接收到的字符串赋给 rx_buf数组
         }
     }
 }
