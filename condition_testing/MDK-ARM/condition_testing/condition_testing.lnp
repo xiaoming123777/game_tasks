@@ -1,0 +1,24 @@
+--cpu Cortex-M3
+"condition_testing\startup_stm32f103xb.o"
+"condition_testing\main.o"
+"condition_testing\gpio.o"
+"condition_testing\usart.o"
+"condition_testing\stm32f1xx_it.o"
+"condition_testing\stm32f1xx_hal_msp.o"
+"condition_testing\stm32f1xx_hal_gpio_ex.o"
+"condition_testing\stm32f1xx_hal_uart.o"
+"condition_testing\stm32f1xx_hal.o"
+"condition_testing\stm32f1xx_hal_rcc.o"
+"condition_testing\stm32f1xx_hal_rcc_ex.o"
+"condition_testing\stm32f1xx_hal_gpio.o"
+"condition_testing\stm32f1xx_hal_dma.o"
+"condition_testing\stm32f1xx_hal_cortex.o"
+"condition_testing\stm32f1xx_hal_pwr.o"
+"condition_testing\stm32f1xx_hal_flash.o"
+"condition_testing\stm32f1xx_hal_flash_ex.o"
+"condition_testing\stm32f1xx_hal_exti.o"
+"condition_testing\system_stm32f1xx.o"
+--strict --scatter "condition_testing\condition_testing.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "condition_testing.map" -o condition_testing\condition_testing.axf
