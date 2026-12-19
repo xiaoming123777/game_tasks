@@ -57,15 +57,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-/* 引脚名和扩展板丝印一一对应，将来换板只改这一段 */
 #define LED_Pin GPIO_PIN_13
 #define LED_GPIO_Port GPIOC
-
 #define SR04_TRIG_Pin GPIO_PIN_4
 #define SR04_TRIG_GPIO_Port GPIOA
 #define SR04_ECHO_Pin GPIO_PIN_5
 #define SR04_ECHO_GPIO_Port GPIOA
-
 #define TRACE_X1_Pin GPIO_PIN_0
 #define TRACE_X1_GPIO_Port GPIOB
 #define TRACE_X2_Pin GPIO_PIN_1
@@ -74,17 +71,14 @@ void Error_Handler(void);
 #define TRACE_X3_GPIO_Port GPIOB
 #define TRACE_X4_Pin GPIO_PIN_11
 #define TRACE_X4_GPIO_Port GPIOB
-
 #define AVOID_L_Pin GPIO_PIN_12
 #define AVOID_L_GPIO_Port GPIOB
 #define AVOID_R_Pin GPIO_PIN_13
 #define AVOID_R_GPIO_Port GPIOB
-
 #define OLED_SCL_Pin GPIO_PIN_11
 #define OLED_SCL_GPIO_Port GPIOA
 #define OLED_SDA_Pin GPIO_PIN_12
 #define OLED_SDA_GPIO_Port GPIOA
-
 #define AIN1_Pin GPIO_PIN_5
 #define AIN1_GPIO_Port GPIOB
 #define AIN2_Pin GPIO_PIN_6

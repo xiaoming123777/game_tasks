@@ -73,7 +73,6 @@ void MX_TIM2_Init(void)
   HAL_TIM_MspPostInit(&htim2);
 
 }
-
 /* TIM3 init function */
 void MX_TIM3_Init(void)
 {
@@ -122,7 +121,6 @@ void MX_TIM3_Init(void)
   HAL_TIM_MspPostInit(&htim3);
 
 }
-
 /* TIM4 init function */
 void MX_TIM4_Init(void)
 {
@@ -297,3 +295,4 @@ void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
 
 /* USER CODE BEGIN 1 */
 /* USER CODE END 1 */
+

@@ -14,10 +14,11 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "gpio.h"
 #include "tim.h"
 #include "usart.h"
+#include "gpio.h"
 
+/* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "delay.h"
 #include "led.h"
@@ -30,12 +31,14 @@
 #include "car_control.h"
 /* USER CODE END Includes */
 
+/* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
 
 /* USER CODE END PTD */
 
+/* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-/* 蓝牙指令码，和手机 APP 上按的键一一对应 */
+//蓝牙指令码，和手机 APP 上按的键一一对应 
 #define CMD_STOP        0x00
 #define CMD_FORWARD     0x01
 #define CMD_BACKWARD    0x02
@@ -49,12 +52,15 @@
 #define CMD_TIME_STOP   0x10
 /* USER CODE END PD */
 
+/* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
 
 /* USER CODE END PM */
 
+/* Private variables ---------------------------------------------------------*/
+
 /* USER CODE BEGIN PV */
-uint16_t HCSR04_Distance = 0;    /* 最近一次测到的正前方距离，单位 cm */
+uint16_t HCSR04_Distance = 0;    //最近一次测到的正前方距离，单位 cm 
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -63,6 +69,7 @@ void SystemClock_Config(void);
 static void Show_Status(void);
 /* USER CODE END PFP */
 
+/* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
 /**
@@ -86,7 +93,7 @@ static void Show_Status(void)
     OLED_ShowNum(40, 16, RxData, 2, 16, 1);
     OLED_ShowNum(40, 32, HCSR04_Distance, 3, 16, 1);
 
-    /* 顺序照原版：X2 X1 X3 X4 */
+   
     OLED_ShowNum(40, 48, X2 ? 1 : 0, 1, 16, 1);
     OLED_ShowNum(56, 48, X1 ? 1 : 0, 1, 16, 1);
     OLED_ShowNum(72, 48, X3 ? 1 : 0, 1, 16, 1);
@@ -103,6 +110,7 @@ static void Show_Status(void)
   */
 int main(void)
 {
+
   /* USER CODE BEGIN 1 */
 
   /* USER CODE END 1 */
@@ -113,8 +121,7 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-  /* 标准库工程用的是 NVIC_PriorityGroup_2，HAL_Init 默认分组 4，
-     这里改回来，保证中断优先级和原来一致 */
+  
   HAL_NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_2);
   /* USER CODE END Init */
 
@@ -133,20 +140,20 @@ int main(void)
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  Delay_Init();               /* DWT 微秒延时，必须在 72MHz 时钟起来之后 */
+  Delay_Init();               // DWT 微秒延时，必须在 72MHz 时钟起来之后 
   LED_Init();
-  MOTOR_Init();               /* 方向脚归位，两路 PWM 启动 */
-  Servo_Init();               /* 舵机 PWM 启动，默认 90° */
-  HCSR04_Init();              /* 超声波计时底座启动 */
+  MOTOR_Init();               //方向脚归位，两路 PWM 启动 
+  Servo_Init();               // 舵机 PWM 启动，默认 90° 
+  HCSR04_Init();              // 超声波计时底座启动 
   Trace_Init();
-  BT_Init();                  /* 打开串口接收中断 */
+  BT_Init();                  //打开串口接收中断
 
   OLED_Init();
-  OLED_ColorTurn(0);          /* 0 正常显示，1 反色 */
-  OLED_DisplayTurn(1);        /* 0 正常，1 旋转 180°（按小车装配方向选的） */
+  OLED_ColorTurn(0);          //0 正常显示，1 反色 
+  OLED_DisplayTurn(1);        // 0 正常，1 旋转 180°（按小车装配方向选的）
   OLED_Clear();
 
-  /* 静态标签只写一次，后面的数字在 Show_Status 里刷新 */
+  // 静态标签只写一次，后面的数字在 Show_Status 里刷新 
   OLED_ShowString(0, 0, "time:", 16, 1);
   OLED_ShowString(0, 16, "U1RX:", 16, 1);
   OLED_ShowString(0, 32, "SR04:", 16, 1);
@@ -167,7 +174,7 @@ int main(void)
     {
       case CMD_STOP:
         Car_Stop();
-        HCSR04_Distance = HCSR04_GetValue();       /* 停车时顺便测一次距离 */
+        HCSR04_Distance = HCSR04_GetValue();       //停车时顺便测一次距离 
         break;
 
       case CMD_FORWARD:
@@ -187,15 +194,15 @@ int main(void)
         break;
 
       case CMD_AVOID:
-        Avoidance_WXY();                            /* 超声波避障 */
+        Avoidance_WXY();                            //超声波避障 
         break;
 
       case CMD_TRACE_L:
-        Trace_task_WXY_leftfirst();                 /* 循迹，先向左找线 */
+        Trace_task_WXY_leftfirst();                 //循迹，先向左找线
         break;
 
       case CMD_TRACE_R:
-        Trace_task_WXY_rightfirst();                /* 循迹，先向右找线 */
+        Trace_task_WXY_rightfirst();                // 循迹，先向右找线 
         break;
 
       case CMD_FORWARD_FAST:
@@ -204,8 +211,7 @@ int main(void)
 
       case CMD_TIME_START:
         Car_Stop();
-        /* APP 会持续重复同一指令，只有秒表没跑时才清零重开，
-           否则每轮循环都把时间清掉，永远停在 0.0s */
+        
         if (!CarTime_IsRunning())
         {
             CarTime_Reset();
@@ -214,8 +220,7 @@ int main(void)
         break;
 
       case CMD_TIME_STOP:
-        /* 原版这条注释写的是“停止计时”，但代码给的是前进指令。
-           移植时两个动作都保留：停表 + 前进，APP 那边不用改协议 */
+        
         CarTime_Stop();
         Set_Car_Speed(3200, 3000);
         break;
@@ -282,7 +287,7 @@ void SystemClock_Config(void)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* 出错就停在这里，LED 常亮方便用表量 */
+  
   __disable_irq();
   HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET);
   while (1)
@@ -290,8 +295,7 @@ void Error_Handler(void)
   }
   /* USER CODE END Error_Handler_Debug */
 }
-
-#ifdef  USE_FULL_ASSERT
+#ifdef USE_FULL_ASSERT
 /**
   * @brief  Reports the name of the source file and the source line number
   *         where the assert_param error has occurred.
